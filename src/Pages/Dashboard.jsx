@@ -1,21 +1,21 @@
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React from 'react'
+import API from '../components/formschema/api'
 
 function Dashboard() {
-    const location = useLocation();
-    const [userdata, setUserData] = useState(null);
-    const [count, setCount] = useState(0);
+  async function checkpoint() {
+    const response = await API.get('/api/get')
+    console.log(response.data)
+  }
 
-    useEffect(() => {
-        setUserData(location.state);
-    }, []);
+  return (
+    <div>
+      <h1>Dashboard</h1>
 
-    return (
-        <div>
-            <h1>Dashboard</h1>
-            <button onClick={() => setCount(count + 1)}> Count: {count}</button>
-        </div>
-    );
+      <button onClick={checkpoint}>
+        Get API Data
+      </button>
+    </div>
+  )
 }
 
-export default Dashboard;
+export default Dashboard
