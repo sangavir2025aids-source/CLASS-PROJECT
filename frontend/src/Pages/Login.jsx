@@ -33,7 +33,9 @@ function Login() {
       const response = await API.post('/api/users/login', {
         username: logindata.username.trim(),
         password: logindata.password,
-      })
+      });
+
+      console.log("Login Response:", response.data);
 
       if (response.data.success) {
         alert('Login successful!')

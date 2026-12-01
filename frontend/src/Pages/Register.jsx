@@ -1,10 +1,12 @@
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { registerschema } from "../components/formschema/registerschema";
 import { useNavigate } from "react-router-dom";
+import API from "../components/formschema/api";
 
 function Register() {
-  const navigate = useNavigate();
+const navigate = useNavigate();
 
   const {
     register,
@@ -14,17 +16,29 @@ function Register() {
     resolver: zodResolver(registerschema),
   });
 
-  function onSubmit(data) {
+  const onSubmit = async (data) => {
     console.log(data);
-    alert("Registration successful");
-    navigate("/", {
-      state: data,
-    });
-  }
+
+    try {
+      const response = await API.post("/api/users/register", data);
+
+      if (response.data.success === true) {
+        alert("Registration successful!");
+        navigate("/");
+      } else {
+        alert("Registration failed!");
+      }
+    } catch (error) {
+      console.log("Registration Error:", error.response?.data || error.message);
+      alert("Registration failed!");
+    }
+  };
 
   return (
     <div style={styles.container}>
       <form onSubmit={handleSubmit(onSubmit)} style={styles.form}>
+
+        <h1>Register</h1>
 
         <input
           type="text"
@@ -55,7 +69,7 @@ function Register() {
         <input
           type="number"
           placeholder="Enter your age"
-          {...register("age")}
+          {...register("age", { valueAsNumber: true })}
           style={styles.input}
         />
         {errors.age && <p style={styles.error}>{errors.age.message}</p>}
@@ -63,6 +77,14 @@ function Register() {
         <button type="submit" style={styles.button}>
           Submit
         </button>
+
+        <p>
+          Already have an account?
+          <button type="button" onClick={() => navigate("/")}>
+            Sign In
+          </button>
+        </p>
+
       </form>
     </div>
   );
@@ -113,7 +135,6 @@ const styles = {
     fontWeight: "bold",
     cursor: "pointer",
     fontFamily: "Georgia, serif",
-    boxShadow: "0 4px 12px rgba(142,68,173,0.3)",
   },
 
   error: {

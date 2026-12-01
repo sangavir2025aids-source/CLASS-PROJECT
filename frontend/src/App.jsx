@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Project from './pages/Project';
@@ -16,11 +15,11 @@ import AdminDashboard from './pages/admin/dashboard';
 import AdminSettings from './pages/admin/Settings';
 import Userdetails from './pages/admin/UserDetails';
 
+
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-
                 <Route path="/" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/project" element={<Project />} />
@@ -30,13 +29,13 @@ function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/team" element={<Team />} />
+                <Route path="/login" element={<Login />} />
+
                 <Route path="/admin" element={<Adminlayout />}>
                     <Route path="dashboard" element={<AdminDashboard />} />
                     <Route path="settings" element={<AdminSettings />} />
                     <Route path="userdetails" element={<Userdetails />} />
-
                 </Route>
-
             </Routes>
         </BrowserRouter>
     );
