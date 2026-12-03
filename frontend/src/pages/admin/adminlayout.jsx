@@ -1,19 +1,18 @@
-import { Link, Outlet } from "react-router-dom";
-
+import { Outlet, Link } from 'react-router-dom';
 function Adminlayout() {
-  return (
-    <div className="min-h-screen bg-slate-100">
-      <nav className="flex gap-6 bg-white p-5 shadow">
-        <Link to="/admin/dashboard">Dashboard</Link>
-        <Link to="/admin/settings">Settings</Link>
-        <Link to="/admin/userdetails">User Details</Link>
-      </nav>
-
-      <main className="p-6">
-        <Outlet />
-      </main>
-    </div>
-  );
+    return (
+        <div>
+            <h1>Admin Layout</h1>
+            <nav>
+                <ul>
+                    <li><Link to="/admin/dashboard">Dashboard</Link></li>
+                    <li><Link to="/admin/settings">Settings</Link></li>
+                    <li><Link to="/admin/userdetails">User Details</Link></li>
+                </ul>
+            </nav>
+            <Outlet />
+        </div>
+    );
 }
 
 export default Adminlayout;

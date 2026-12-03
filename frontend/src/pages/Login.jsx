@@ -6,30 +6,11 @@ function Login() {
   const navigate = useNavigate()
 
   const [logindata, setLogindata] = useState({
-    email: '',
+    username: '',
     password: '',
   })
 
-  async function handlesubmit(event) {
-    event.preventDefault()
-
-    try {
-      const response = await API.post('/api/users/login', logindata)
-      if (response.data.success) {
-        if (response.data.token) {
-          localStorage.setItem('token', response.data.token)
-        }
-        
-        navigate('/dashboard', {
-          state: response.data.user || response.data.data,
-        })
-      } else {
-        alert(response.data.message || 'Login failed')
-      }
-    } catch (error) {
-      alert(error.response?.data?.message || 'Login failed. Check your details.')
-    }
-  }
+  const [loading, setLoading] = useState(false)
 
   function handlechange(event) {
     setLogindata({
@@ -38,89 +19,73 @@ function Login() {
     })
   }
 
-  const styles = {
-    page: {
-      minHeight: '100vh',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      padding: '24px',
-      background: 'linear-gradient(135deg, #f4d8ee, #d9b5e8)',
-      fontFamily: 'Georgia, serif',
-    },
-    card: {
-      width: '100%',
-      maxWidth: '400px',
-      padding: '42px 44px',
-      borderRadius: '30px',
-      background: 'rgba(255, 255, 255, 0.55)',
-      boxShadow: '0 18px 45px rgba(120, 55, 150, 0.18)',
-    },
-    title: {
-      margin: '0 0 28px',
-      color: '#24172a',
-      fontSize: '22px',
-      fontWeight: 'normal',
-    },
-    input: {
-      width: '100%',
-      boxSizing: 'border-box',
-      marginBottom: '22px',
-      padding: '22px 24px',
-      border: '2px solid #bd5bd0',
-      borderRadius: '32px',
-      outline: 'none',
-      background: 'rgba(255, 255, 255, 0.35)',
-      color: '#24172a',
-      fontFamily: 'Georgia, serif',
-      fontSize: '18px',
-    },
-    button: {
-      width: '100%',
-      marginTop: '8px',
-      padding: '20px',
-      border: 'none',
-      borderRadius: '32px',
-      background: 'linear-gradient(100deg, #b85fc3, #8420a7)',
-      color: 'white',
-      fontFamily: 'Georgia, serif',
-      fontSize: '22px',
-      fontWeight: 'bold',
-      cursor: 'pointer',
-    },
-    footer: {
-      margin: '28px 0 0',
-      color: '#24172a',
-      fontSize: '17px',
-      textAlign: 'center',
-    },
-    link: {
-      border: 'none',
-      background: 'none',
-      color: '#24172a',
-      fontFamily: 'Georgia, serif',
-      fontSize: '17px',
-      textDecoration: 'underline',
-      cursor: 'pointer',
-    },
+  async function formsubmit(event) {
+    event.preventDefault()
+
+    if (!logindata.username.trim() || !logindata.password) {
+      alert('Please enter your username and password')
+      return
+    }
+
+    try {
+      setLoading(true)
+
+      const response = await API.post('/api/users/login', {
+        username: logindata.username.trim(),
+        password: logindata.password,
+      });
+
+      console.log("Login Response:", response.data);
+
+      if (response.data.success) {
+        alert('Login successful!')
+
+        navigate('/dashboard', {
+          state: response.data.user,
+        })
+      } else {
+        alert(response.data.message || 'Login failed')
+      }
+    } catch (error) {
+      console.log('Login Error:', error.response?.data || error.message)
+
+      alert(
+        error.response?.data?.message ||
+          'Login failed. Please check your details and try again.',
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <main style={styles.page}>
-      <form onSubmit={handlesubmit} style={styles.card}>
-        <h1 style={styles.title}>Login</h1>
+    <div style={styles.container}>
+      <form onSubmit={formsubmit} style={styles.form}>
+        <h1 style={styles.heading}>Welcome Back</h1>
+
+        <p style={styles.subtitle}>Login to your account</p>
+
+        <label htmlFor="username" style={styles.label}>
+          Email / Username
+        </label>
 
         <input
-          type="email"
-          name="email"
-          placeholder="Enter your email"
-          value={logindata.email}
+          id="username"
+          type="text"
+          name="username"
+          placeholder="Enter your email or username"
+          value={logindata.username}
           onChange={handlechange}
           required
           style={styles.input}
         />
 
+        <label htmlFor="password" style={styles.label}>
+          Password
+        </label>
+
         <input
+          id="password"
           type="password"
           name="password"
           placeholder="Enter your password"
@@ -130,23 +95,108 @@ function Login() {
           style={styles.input}
         />
 
-        <button type="submit" style={styles.button}>
-          Submit
+        <button
+          type="submit"
+          style={styles.button}
+          disabled={loading}
+        >
+          {loading ? 'Checking...' : 'Sign In'}
         </button>
 
-        <p style={styles.footer}>
-          Don’t have an account?{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/register')}
-            style={styles.link}
-          >
-            Register
-          </button>
-        </p>
+        <p style={styles.registerText}>Don’t have an account?</p>
+
+        <button
+          type="button"
+          onClick={() => navigate('/register')}
+          style={styles.registerButton}
+        >
+          Create Account
+        </button>
       </form>
-    </main>
+    </div>
   )
+}
+
+const styles = {
+  container: {
+    minHeight: '100vh',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    background: 'linear-gradient(135deg, #fce4ec, #e1bee7, #d1c4e9)',
+    fontFamily: 'Georgia, serif',
+    padding: '20px',
+  },
+
+  form: {
+    width: '350px',
+    maxWidth: '100%',
+    padding: '40px',
+    borderRadius: '30px',
+    background: 'rgba(255, 255, 255, 0.65)',
+    boxShadow: '0 10px 30px rgba(142, 68, 173, 0.25)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '18px',
+    backdropFilter: 'blur(10px)',
+  },
+
+  heading: {
+    textAlign: 'center',
+    fontSize: '32px',
+    color: '#7b1fa2',
+    margin: '0',
+  },
+
+  subtitle: {
+    textAlign: 'center',
+    color: '#c2185b',
+  },
+
+  label: {
+    fontSize: '16px',
+    fontWeight: 'bold',
+    color: '#6a1b9a',
+  },
+
+  input: {
+    padding: '15px',
+    borderRadius: '15px',
+    border: '2px solid #ce93d8',
+    background: '#fdf4ff',
+    outline: 'none',
+    fontSize: '16px',
+    width: '100%',
+    boxSizing: 'border-box',
+  },
+
+  button: {
+    padding: '15px',
+    borderRadius: '18px',
+    border: 'none',
+    background: 'linear-gradient(135deg, #ec4899, #a855f7)',
+    color: 'white',
+    fontSize: '18px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+  },
+
+  registerText: {
+    textAlign: 'center',
+    color: '#6a1b9a',
+    marginBottom: '0',
+  },
+
+  registerButton: {
+    padding: '12px',
+    borderRadius: '18px',
+    border: '2px solid #a855f7',
+    background: 'transparent',
+    color: '#7b1fa2',
+    fontSize: '16px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+  },
 }
 
 export default Login
