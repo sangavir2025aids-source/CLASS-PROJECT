@@ -1,53 +1,54 @@
-const jwt = require("jsonwebtoken");
-const User = require("../models/user");
+const jwt = require("jsonwebtoken")
+const User = require("../models/user")
 
 const authmiddleware = async (req, res, next) => {
-  try {
+    try{
+        
+    //auth header
     const authheader = req.headers.authorization;
 
-    if (!authheader || !authheader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message: "Access denied, token required",
-      });
+    //checking header
+    if(!authheader || !authheader.startsWith("Bearer")){
+        return res.status(400).json({
+            success: false,
+            message: "Access denied, Token required"
+        })
     }
+    //checking token
+    const token = authheader.split(" ")[1]
 
-    const token = authheader.split(" ")[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET
+    )
 
-    const user = await User.findById(decoded.id).select("_id");
+    const user = await User.findById(decoded.id).select("_id role")
 
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "User account not found",
-      });
+    if(!user){
+        return res.status(400).json({
+            success: false,
+            message: "User account not found"
+        })
     }
 
     req.user = {
-      id: user._id,
-      role: decoded.role,
-    };
-
-    next();
-  } catch (error) {
-    console.error("Authentication middleware error:", error);
-
-    if (
-      error.name === "TokenExpiredError" ||
-      error.name === "JsonWebTokenError"
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired token",
-      });
+        id: user._id,
+        role: user.role
     }
 
-    return res.status(500).json({
-      success: false,
-      message: "Authentication failed",
-    });
-  }
-};
+    next();
+    }catch(error){
+        if(error.name ==="TokenExpiredError" || error.name === "JsonWebTokenError"){
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or Expired Toked"
+            })
+        }
+        return res.status(500).json({
+            success: false,
+            message: "Authentication failed"
+        })
+    }
 
+}
 module.exports = authmiddleware;
