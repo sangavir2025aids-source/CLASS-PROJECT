@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+﻿import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Project from "./pages/Project";
 import Tasks from "./pages/Tasks";
@@ -20,7 +20,6 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
-
                 {/* Login and Register */}
                 <Route path="/" element={<Login />} />
                 <Route path="/login" element={<Login />} />
@@ -30,6 +29,7 @@ function App() {
                 <Route path="/project" element={<Project />} />
                 <Route path="/tasks" element={<Tasks />} />
                 <Route path="/calendar" element={<Calendar />} />
+                <Route path="/calender" element={<Calendar />} />
                 <Route path="/clients" element={<Clients />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/settings" element={<Settings />} />
@@ -41,7 +41,6 @@ function App() {
                     <Route path="settings" element={<AdminSettings />} />
                     <Route path="userdetails" element={<UserDetails />} />
                 </Route>
-
             </Routes>
         </BrowserRouter>
     );
