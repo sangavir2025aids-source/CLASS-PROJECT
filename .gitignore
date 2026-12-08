@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 .env
 .env.*
+
+# Project dependencies and build files
+backend/node_modules/
+frontend/node_modules/
+backend/.env
+frontend/.env
+frontend/dist/
+frontend/build/
