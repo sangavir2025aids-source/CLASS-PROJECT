@@ -1,8 +1,12 @@
-const mongoose = require("mongoose")
+const mongoose = require("mongoose");
+
+let isConnected = false;
 
 const connectDB = async () => {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected")
-}
+    if (isConnected) return;
+    const db = await mongoose.connect(process.env.MONGO_URI);
+    isConnected = db.connections[0].readyState;
+    console.log("MongoDB connected");
+};
 
 module.exports = connectDB;
