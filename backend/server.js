@@ -12,9 +12,11 @@ const userRoutes = require("./routes/userRoutes");
 const errorMiddleware = require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware");
 const app = express()
+app.set("trust proxy", 1) 
 
 const allowedOrigins = [
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "https://class-project-i4wc-three.vercel.app"
 ]
 const corsOptions = {
     origin: function (origin, callback) {
