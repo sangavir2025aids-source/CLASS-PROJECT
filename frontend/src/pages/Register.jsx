@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { registerSchema } from "../components/formschema/registerschema";
@@ -7,6 +7,7 @@ import API from "../components/formschema/api";
 
 function Register() {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -20,13 +21,15 @@ function Register() {
     console.log("Register Data:", data);
 
     try {
+      setLoading(true);
       const response = await API.post("/api/auth/register", data);
 
       console.log("Server Response:", response.data);
 
-      if (response.data.success === true) {
-        alert("Registration successful!");
-        navigate("/");
+      // Status 200 or 201 vandhale success-nu eduthukkum
+      if (response.status === 200 || response.status === 201 || response.data.success) {
+        alert("Registration successful! Please login.");
+        navigate("/login"); // Unga Login page path "/" ah irundha "/" nu maathikonga
       } else {
         alert(response.data.message || "Registration failed!");
       }
@@ -36,13 +39,13 @@ function Register() {
         error.response?.data || error.message
       );
 
-      console.log("Status:", error.response?.status);
-
       alert(
         error.response?.data?.message ||
         error.message ||
         "Registration failed"
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,13 +89,13 @@ function Register() {
         />
         {errors.age && <p style={styles.error}>{errors.age.message}</p>}
 
-        <button type="submit" style={styles.button}>
-          Submit
+        <button type="submit" style={styles.button} disabled={loading}>
+          {loading ? "Registering..." : "Submit"}
         </button>
 
         <p>
-          Already have an account?
-          <button type="button" onClick={() => navigate("/")}>
+          Already have an account?{" "}
+          <button type="button" onClick={() => navigate("/login")}>
             Sign In
           </button>
         </p>
