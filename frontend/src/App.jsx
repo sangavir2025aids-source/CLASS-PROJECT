@@ -1,7 +1,7 @@
 ﻿import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Project from "./pages/Project";
-import Tasks from "./pages/Tasks";
+import Task from "./pages/Task";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Calendar from "./pages/Calendar";
@@ -27,7 +27,8 @@ function App() {
 
                 {/* Existing Routes */}
                 <Route path="/project" element={<Project />} />
-                <Route path="/tasks" element={<Tasks />} />
+                <Route path="/task" element={<Task />} />
+                <Route path="/tasks" element={<Task />} />
                 <Route path="/calendar" element={<Calendar />} />
                 <Route path="/calender" element={<Calendar />} />
                 <Route path="/clients" element={<Clients />} />

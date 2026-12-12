@@ -1,7 +1,9 @@
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
+const taskRoutes = require("./routes/taskRoutes");
 
 dotenv.config();
 
@@ -39,13 +41,20 @@ app.use(async (req, res, next) => {
         await connectDB();
         next();
     } catch (error) {
-        res.status(500).json({ success: false, message: "Database connection failed" });
+        console.error("MongoDB Connection Error:", error.message); // Prints exact reason in terminal
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed",
+            error: error.message
+        });
     }
 });
 
 app.use(limiter);
 app.use("/api/auth",  authRoutes);
 app.use("/api/user",  userRoutes);
+app.use("/api/tasks", taskRoutes);
+
 app.use(errorMiddleware);
 
 app.get("/api/get", (req, res) => {
